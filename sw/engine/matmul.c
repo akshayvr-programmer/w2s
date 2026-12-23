@@ -13,3 +13,27 @@ void matmul_int8(const int8_t *A, const int8_t *B, int32_t *C,
         }
     }
 }
+
+int8_t requantize(int32_t acc, int32_t multiplier, int shift){
+
+    int64_t prod = (int64_t)acc*multiplier;
+
+    if (shift > 0) {
+        prod = (prod + (1LL<<(shift-1)))>>shift;
+
+    }
+
+    if (prod > 127) prod = 127;
+    if (prod < -128) prod = -128;
+
+    return (int8_t)prod;
+
+    
+
+
+
+
+
+
+
+}

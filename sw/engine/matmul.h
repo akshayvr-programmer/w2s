@@ -6,4 +6,7 @@
 void matmul_int8(const int8_t *A, const int8_t *B, int32_t *C,
                  int M, int K, int N);
 
+
+int8_t requantize(int32_t acc, int32_t multiplier, int shift);
+
 #endif
