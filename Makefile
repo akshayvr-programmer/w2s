@@ -7,7 +7,7 @@ PYTHON ?= python3
 ENGINE_SRC  = sw/engine/matmul.c
 VECTORS     = build/matmul_vectors.bin
 LIN_VECTORS = build/linear_vectors.bin
-
+RTL_TESTS = mac pe
 .PHONY: test test-golden test-c test-rtl clean
 
 test: test-golden test-c test-rtl
@@ -44,8 +44,10 @@ test-c: build/test_matmul build/test_requant build/test_linear $(VECTORS) $(LIN_
 > ./build/test_linear $(LIN_VECTORS)
 
 test-rtl:
-> $(MAKE) -C tb/mac
-> @! grep -q "<failure" tb/mac/results.xml
+> @for t in $(RTL_TESTS); do \
+>   $(MAKE) -C tb/$$t || exit 1; \
+>   ! grep -q "<failure" tb/$$t/results.xml || { echo "RTL test $$t FAILED"; exit 1; }; \
+> done
 
 clean:
 > rm -rf build tb/*/sim_build tb/*/results.xml
