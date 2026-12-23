@@ -31,6 +31,16 @@ def requantize(acc, multiplier, shift):
     
     return np.clip(prod, INT8_MIN, INT8_MAX).astype(np.int8)
 
+def linear_int8(x,W, bias,multiplier, shift):
+    assert bias.dtype == np.int32
+    assert bias.shape == (W.shape[1],)
+
+    prod = matmul_int8(x,W)
+    prod = prod + bias
+    return requantize(prod,multiplier, shift)
+
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(0)
 

@@ -4,8 +4,9 @@ CC      = gcc
 CFLAGS  = -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=address,undefined
 PYTHON ?= python3
 
-ENGINE_SRC = sw/engine/matmul.c
-VECTORS    = build/matmul_vectors.bin
+ENGINE_SRC  = sw/engine/matmul.c
+VECTORS     = build/matmul_vectors.bin
+LIN_VECTORS = build/linear_vectors.bin
 
 .PHONY: test test-golden test-c test-rtl clean
 
@@ -22,15 +23,25 @@ build:
 $(VECTORS): model/gen_vectors.py model/golden.py | build
 > $(PYTHON) model/gen_vectors.py $@
 
+# NEW: linear test vectors
+$(LIN_VECTORS): model/gen_linear_vectors.py model/golden.py | build
+> $(PYTHON) model/gen_linear_vectors.py $@
+
 build/test_matmul: $(ENGINE_SRC) sw/engine/test_matmul.c sw/engine/matmul.h | build
 > $(CC) $(CFLAGS) $(ENGINE_SRC) sw/engine/test_matmul.c -o $@
 
 build/test_requant: $(ENGINE_SRC) sw/engine/test_requant.c sw/engine/matmul.h | build
 > $(CC) $(CFLAGS) $(ENGINE_SRC) sw/engine/test_requant.c -o $@
 
-test-c: build/test_matmul build/test_requant $(VECTORS)
+# NEW: linear test program
+build/test_linear: $(ENGINE_SRC) sw/engine/test_linear.c sw/engine/matmul.h | build
+> $(CC) $(CFLAGS) $(ENGINE_SRC) sw/engine/test_linear.c -o $@
+
+# CHANGED: now builds and runs the linear test too
+test-c: build/test_matmul build/test_requant build/test_linear $(VECTORS) $(LIN_VECTORS)
 > ./build/test_matmul $(VECTORS)
 > ./build/test_requant
+> ./build/test_linear $(LIN_VECTORS)
 
 test-rtl:
 > $(MAKE) -C tb/mac

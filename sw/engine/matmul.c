@@ -28,7 +28,7 @@ int8_t requantize(int32_t acc, int32_t multiplier, int shift){
 
     return (int8_t)prod;
 
-    
+
 
 
 
@@ -37,3 +37,32 @@ int8_t requantize(int32_t acc, int32_t multiplier, int shift){
 
 
 }
+
+void linear_int8(const int8_t *x, const int8_t *W, const int32_t *bias,
+                 int8_t *y, int M, int K, int N,
+                 int32_t multiplier, int shift) 
+                 {
+                    for (int i = 0; i < M; ++i) {
+                        for (int j = 0; j < N; ++j) {
+                            int32_t acc = bias[j];
+
+                            for (int k = 0; k < K; ++k) {
+                                acc += (int32_t)x[i*K + k]*(int32_t)W[k*N + j];
+
+                            }
+
+                            y[i*N + j] = requantize(acc, multiplier, shift);
+
+                        }
+                    }
+
+
+
+
+
+
+
+
+
+                 }
+                 
