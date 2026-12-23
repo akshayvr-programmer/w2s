@@ -7,7 +7,8 @@ PYTHON ?= python3
 ENGINE_SRC  = sw/engine/matmul.c
 VECTORS     = build/matmul_vectors.bin
 LIN_VECTORS = build/linear_vectors.bin
-RTL_TESTS = mac pe systolic
+RTL_TESTS   = mac pe systolic skew systolic_top
+SIZED_TESTS = systolic skew systolic_top
 .PHONY: test test-golden test-c test-rtl clean
 
 test: test-golden test-c test-rtl
@@ -44,14 +45,16 @@ test-c: build/test_matmul build/test_requant build/test_linear $(VECTORS) $(LIN_
 > ./build/test_linear $(LIN_VECTORS)
 
 test-rtl:
-> @rm -rf tb/systolic/sim_build
 > @for t in $(RTL_TESTS); do \
+>   rm -rf tb/$$t/sim_build; \
 >   $(MAKE) -C tb/$$t || exit 1; \
 >   ! grep -q "<failure" tb/$$t/results.xml || { echo "RTL test $$t FAILED"; exit 1; }; \
 > done
-> @rm -rf tb/systolic/sim_build
-> $(MAKE) -C tb/systolic N=8
-> @! grep -q "<failure" tb/systolic/results.xml || { echo "systolic N=8 FAILED"; exit 1; }
+> @for t in $(SIZED_TESTS); do \
+>   rm -rf tb/$$t/sim_build; \
+>   $(MAKE) -C tb/$$t N=8 || exit 1; \
+>   ! grep -q "<failure" tb/$$t/results.xml || { echo "RTL test $$t (N=8) FAILED"; exit 1; }; \
+> done
 
 
 clean:
